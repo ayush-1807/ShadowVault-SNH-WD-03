@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShadowVault // SNH-WD-03 Zero-Trust Personal Data Dossier</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="desk-surface">
+    <div class="app-shell">
+      <!-- TOP HEADER / DOSSIER CLASSIFICATION BAR -->
+      <header class="dossier-header">
+        <div class="header-left">
+          <div class="case-tag">CASE FILE: SNH-WD-03 // ZERO-TRUST TELEMETRY</div>
+          <h1 class="brand-title">SHADOW<span class="brand-accent">VAULT</span></h1>
+          <p class="brand-subtitle">
+            Client-Side Proof Engine vs. Legacy Server Ingestion &mdash; Live Wiretap Demonstration
+          </p>
+        </div>
+        <div class="header-right">
+          <div class="classified-stamp" aria-hidden="true">CLASSIFIED</div>
+          <div class="network-control-box">
+            <span class="control-label">UPLINK STATUS</span>
+            <button
+              type="button"
+              id="offlineToggleBtn"
+              class="status-toggle is-online"
+              aria-pressed="false"
+              title="Toggle simulated network connectivity"
+            >
+              <span class="status-led"></span>
+              <span id="offlineToggleText">ONLINE</span>
+            </button>
+            <div id="queueBadge" class="queue-badge hidden" aria-live="polite">
+              QUEUED: <span id="queueCount">0</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 1. TOP: USER DOSSIER FORM -->
+      <section class="dossier-card" aria-labelledby="dossier-heading">
+        <div class="card-tab">SECTION 01 // SUBJECT DOSSIER (INDIA KYC / UPI / LOAN)</div>
+        <div class="card-header-row">
+          <div>
+            <h2 id="dossier-heading" class="section-title">Personal Identity Dossier</h2>
+            <p class="section-hint">
+              Fields marked <span class="hint-high">HIGH</span> or <span class="hint-med">MEDIUM</span>
+              are shielded behind redaction bars. Watch them peel away during local processing.
+            </p>
+          </div>
+          <div class="dossier-actions">
+            <button type="button" id="loadSampleBtn" class="btn-dossier">
+              [ LOAD SAMPLE DATA ]
+            </button>
+            <button type="button" id="clearFormBtn" class="btn-dossier btn-ghost">
+              CLEAR
+            </button>
+          </div>
+        </div>
+
+        <form id="dossierForm" class="dossier-grid" novalidate>
+          <!-- Name -->
+          <div class="field-box" data-field="name" data-sensitivity="LOW">
+            <div class="field-top">
+              <label for="nameInput" class="field-label">FULL NAME</label>
+              <span class="sensitivity-stamp stamp-low">LOW</span>
+            </div>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="nameInput"
+                name="name"
+                placeholder="e.g. Aarav Sharma"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="field-meta">
+              <span class="field-note">Public directory identifier</span>
+              <span class="field-error" id="nameError" role="alert"></span>
+            </div>
+          </div>
+
+          <!-- Date of Birth -->
+          <div class="field-box is-redacted" data-field="dob" data-sensitivity="MEDIUM">
+            <div class="field-top">
+              <label for="dobInput" class="field-label">DATE OF BIRTH</label>
+              <span class="sensitivity-stamp stamp-medium">MEDIUM</span>
+            </div>
+            <div class="input-wrapper">
+              <input
+                type="date"
+                id="dobInput"
+                name="dob"
+                required
+              />
+              <div class="redaction-bar" data-redaction-for="dobInput" title="Click field to inspect/edit or run DataShadow">
+                <span class="redaction-label">REDACTED // DOB</span>
+              </div>
+            </div>
+            <div class="field-meta">
+              <span class="field-note">Age verification attribute</span>
+              <span class="field-error" id="dobError" role="alert"></span>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="field-box is-redacted" data-field="phone" data-sensitivity="MEDIUM">
+            <div class="field-top">
+              <label for="phoneInput" class="field-label">MOBILE PHONE (10 DIGITS)</label>
+              <span class="sensitivity-stamp stamp-medium">MEDIUM</span>
+            </div>
+            <div class="input-wrapper">
+              <input
+                type="tel"
+                id="phoneInput"
+                name="phone"
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="10-digit Indian mobile"
+                autocomplete="off"
+                required
+              />
+              <div class="redaction-bar" data-redaction-for="phoneInput" title="Click field to inspect/edit or run DataShadow">
+                <span class="redaction-label">REDACTED // PHONE</span>
+              </div>
+            </div>
+            <div class="field-meta">
+              <span class="field-note">UPI handle &amp; OTP channel</span>
+              <span class="field-error" id="phoneError" role="alert"></span>
+            </div>
+          </div>
+
+          <!-- Aadhaar -->
+          <div class="field-box is-redacted" data-field="aadhaar" data-sensitivity="HIGH">
+            <div class="field-top">
+              <label for="aadhaarInput" class="field-label">AADHAAR NUMBER (12 DIGITS)</label>
+              <span class="sensitivity-stamp stamp-high">HIGH</span>
+            </div>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="aadhaarInput"
+                name="aadhaar"
+                maxlength="14"
+                inputmode="numeric"
+                placeholder="12-digit UIDAI number"
+                autocomplete="off"
+                required
+              />
+              <div class="redaction-bar" data-redaction-for="aadhaarInput" title="Click field to inspect/edit or run DataShadow">
+                <span class="redaction-label">REDACTED // AADHAAR</span>
+              </div>
+            </div>
+            <div class="field-meta">
+              <span class="masked-readout">
+                MASKED: <strong id="aadhaarMasked">XXXX-XXXX-XXXX</strong>
+              </span>
+              <span class="field-error" id="aadhaarError" role="alert"></span>
+            </div>
+          </div>
+
+          <!-- Monthly Salary -->
+          <div class="field-box is-redacted" data-field="salary" data-sensitivity="HIGH">
+            <div class="field-top">
+              <label for="salaryInput" class="field-label">MONTHLY SALARY (INR &#8377;)</label>
+              <span class="sensitivity-stamp stamp-high">HIGH</span>
+            </div>
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="salaryInput"
+                name="salary"
+                min="0"
+                step="500"
+                placeholder="e.g. 85000"
+                autocomplete="off"
+                required
+              />
+              <div class="redaction-bar" data-redaction-for="salaryInput" title="Click field to inspect/edit or run DataShadow">
+                <span class="redaction-label">REDACTED // SALARY</span>
+              </div>
+            </div>
+            <div class="field-meta">
+              <span class="field-note">Loan underwriting threshold: &#8377;30,000/mo</span>
+              <span class="field-error" id="salaryError" role="alert"></span>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 2. MIDDLE: TASK SELECTOR, MODE SWITCH & EXECUTION DECISION -->
+      <section class="control-deck" aria-labelledby="controls-heading">
+        <div class="card-tab">SECTION 02 // PROTOCOL &amp; EXECUTION ROUTING</div>
+        <h2 id="controls-heading" class="sr-only">Task and Privacy Mode Selection</h2>
+
+        <div class="controls-layout">
+          <!-- Task Selector -->
+          <div class="control-group">
+            <span class="group-title">SELECT VERIFICATION TASK</span>
+            <div class="task-selector" role="radiogroup" aria-label="Verification task">
+              <button
+                type="button"
+                class="task-btn is-active"
+                data-task="age"
+                aria-checked="true"
+                role="radio"
+              >
+                <span class="task-code">TASK-A</span>
+                <span class="task-name">Verify I am 18+</span>
+              </button>
+              <button
+                type="button"
+                class="task-btn"
+                data-task="loan"
+                aria-checked="false"
+                role="radio"
+              >
+                <span class="task-code">TASK-B</span>
+                <span class="task-name">Check loan eligibility</span>
+              </button>
+              <button
+                type="button"
+                class="task-btn"
+                data-task="identity"
+                aria-checked="false"
+                role="radio"
+              >
+                <span class="task-code">TASK-C</span>
+                <span class="task-name">Verify my identity</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Big Mode Switch -->
+          <div class="control-group">
+            <span class="group-title">ARCHITECTURE MODE</span>
+            <div class="mode-switch" role="radiogroup" aria-label="Architecture mode">
+              <button
+                type="button"
+                id="modeTraditionalBtn"
+                class="mode-btn mode-traditional is-active"
+                data-mode="traditional"
+                aria-checked="true"
+                role="radio"
+              >
+                <span class="mode-tag">LEGACY</span>
+                <span class="mode-title">TRADITIONAL APP</span>
+                <span class="mode-sub">Sends raw dossier to server</span>
+              </button>
+              <button
+                type="button"
+                id="modeDataShadowBtn"
+                class="mode-btn mode-datashadow"
+                data-mode="datashadow"
+                aria-checked="false"
+                role="radio"
+              >
+                <span class="mode-tag">ZERO-TRUST</span>
+                <span class="mode-title">DATASHADOW</span>
+                <span class="mode-sub">Computes locally, sends proof</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Big SEND Button -->
+          <div class="send-group">
+            <button type="button" id="sendBtn" class="send-btn">
+              <span class="send-icon">&#9654;</span>
+              <span class="send-label">SEND</span>
+              <span class="send-sublabel" id="sendSubLabel">DISPATCH TRANSMISSION</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Execution Decision Banner (Shown before sending) -->
+        <div id="executionDecision" class="decision-banner decision-traditional" aria-live="polite">
+          <div class="decision-badge" id="decisionBadge">SERVER EXECUTION</div>
+          <p class="decision-text" id="decisionText">
+            Transmitted to SERVER because Traditional App forwards raw PII for remote verification.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. ANIMATED NETWORK PIPE & INTERCEPTION -->
+      <section class="pipe-section" aria-label="Network transmission pipe">
+        <div class="pipe-header">
+          <span class="pipe-title">SECTION 03 // LIVE TRANSMISSION CONDUIT</span>
+          <span id="pipeStatusText" class="pipe-status">IDLE &mdash; READY TO TRANSMIT</span>
+        </div>
+
+        <div class="pipe-stage" id="pipeStage">
+          <!-- Continuous Pipe Rail & Packet Track -->
+          <div class="pipe-conduit" aria-hidden="true">
+            <div class="pipe-rail"></div>
+            <div class="packet-lane" id="packetLane">
+              <div class="data-packet" id="dataPacket">
+                <span class="packet-tag" id="packetTag">PKT</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Node -->
+          <div class="pipe-node node-user">
+            <div class="node-badge">CLIENT DEVICE</div>
+            <div class="node-icon" aria-hidden="true">&#128193;</div>
+            <div class="node-sub" id="userNodeSub">Dossier Locked</div>
+            <div id="localComputePill" class="local-pill hidden">LOCAL COMPUTE</div>
+            <div id="queuedOutboxPill" class="queued-pill hidden">QUEUED (OFFLINE)</div>
+          </div>
+
+          <!-- Hacker Interceptor Node (Middle) -->
+          <div class="pipe-node node-hacker" id="hackerNode">
+            <div class="node-badge">MITM SNIFFER</div>
+            <div class="hacker-avatar" aria-hidden="true">
+              <svg viewBox="0 0 64 64" class="hacker-svg" role="img" aria-label="Hacker interceptor icon">
+                <path d="M12 26c4-11 11-18 20-18s16 7 20 18l4 4H8l4-4z" fill="currentColor" opacity="0.9"/>
+                <rect x="6" y="28" width="52" height="6" rx="3" fill="currentColor"/>
+                <circle cx="23" cy="42" r="5" fill="none" stroke="currentColor" stroke-width="3"/>
+                <circle cx="41" cy="42" r="5" fill="none" stroke="currentColor" stroke-width="3"/>
+                <path d="M28 42h8" stroke="currentColor" stroke-width="3"/>
+                <path d="M16 54c5-4 27-4 32 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="node-sub" id="hackerNodeSub">Listening on wire...</div>
+          </div>
+
+          <!-- Server Node -->
+          <div class="pipe-node node-server" id="serverNode">
+            <div class="node-badge">REMOTE SERVER</div>
+            <div class="node-icon" aria-hidden="true">&#128421;</div>
+            <div class="node-sub" id="serverNodeSub">Awaiting payload</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RISK METER (DATA EXPOSURE BAR) -->
+      <section class="risk-section" aria-labelledby="risk-heading">
+        <div class="risk-top-row">
+          <div>
+            <h2 id="risk-heading" class="risk-title">DATA EXPOSURE METER</h2>
+            <p class="risk-sub">Real-time blast radius &amp; interceptable PII ratio</p>
+          </div>
+          <div class="risk-stats">
+            <div class="stat-chip">
+              <span class="stat-label">EXPOSURE</span>
+              <span class="stat-value" id="exposurePercent">0%</span>
+            </div>
+            <div class="stat-chip stat-comparison">
+              <span class="stat-label">FIELDS LEAKED</span>
+              <span class="stat-value" id="fieldsLeakedDisplay">5 vs 0</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">ACTIVE RUN</span>
+              <span class="stat-value" id="activeRunLeaked">0 / 5</span>
+            </div>
+          </div>
+        </div>
+        <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="exposureProgressBar">
+          <div class="meter-fill" id="exposureBarFill"></div>
+        </div>
+        <div class="meter-ticks" aria-hidden="true">
+          <span>0%</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75%</span>
+          <span>100%</span>
+        </div>
+      </section>
+
+      <!-- 4. BOTTOM: HACKER'S TERMINAL & SERVER VIEW -->
+      <section class="split-panels" aria-label="Interception and server panels">
+        <!-- HACKER'S TERMINAL -->
+        <div class="terminal-panel" id="hackerTerminalPanel">
+          <div class="terminal-header">
+            <div class="terminal-dots" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-amber"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">HACKER'S TERMINAL // PACKET CAPTURE (tcpdump)</span>
+            <span class="terminal-mode-pill" id="hackerModePill">STANDBY</span>
+          </div>
+
+          <div id="hackerVerdictBanner" class="verdict-banner hidden" role="status" aria-live="assertive">
+            STANDBY
+          </div>
+
+          <div class="terminal-body">
+            <div class="terminal-prompt-line">
+              <span class="prompt-user">root@mitm-tap</span>:<span class="prompt-path">~/sniff</span># <span id="terminalCommand">awaiting packet stream...</span>
+            </div>
+            <pre class="terminal-output" id="hackerOutput"></pre><span class="blinking-cursor" aria-hidden="true">_</span>
+          </div>
+        </div>
+
+        <!-- SERVER VIEW -->
+        <div class="server-panel" id="serverPanel">
+          <div class="card-tab">BACKEND ENDPOINT // API RECEIVER</div>
+          <div class="server-header">
+            <h3 class="server-title">SERVER VIEW</h3>
+            <span class="server-status-badge" id="serverHttpBadge">IDLE</span>
+          </div>
+
+          <div class="server-block">
+            <div class="server-block-label">INCOMING REQUEST PAYLOAD</div>
+            <pre class="server-code" id="serverPayloadCode">// No request received yet.</pre>
+          </div>
+
+          <div class="server-block">
+            <div class="server-block-label">SERVER RESPONSE</div>
+            <pre class="server-code server-response" id="serverResponseCode">// Waiting for transmission...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. AUDIT LOG -->
+      <section class="audit-section" aria-labelledby="audit-heading">
+        <div class="audit-header">
+          <div>
+            <h2 id="audit-heading" class="audit-title">TRANSMISSION AUDIT LOG</h2>
+            <span class="audit-sub">Immutable chronological record of local proofs &amp; wire events</span>
+          </div>
+          <button type="button" id="clearLogBtn" class="btn-dossier btn-ghost">CLEAR LOG</button>
+        </div>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>TIMESTAMP</th>
+                <th>MODE</th>
+                <th>TASK</th>
+                <th>STATUS</th>
+                <th>LEAKED</th>
+                <th>WIRE PAYLOAD SUMMARY</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogBody">
+              <tr class="audit-empty-row">
+                <td colspan="6">No transmissions logged yet. Load sample data or enter dossier details and press SEND.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
